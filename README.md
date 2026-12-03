@@ -23,6 +23,25 @@ docker run --rm -p 8080:8080 sample-task-api
 
 Tasks remain in memory and are lost when the container stops.
 
+## GitHub Actions and Kubernetes
+
+Pushes to `feature` and manual workflow runs test the app, publish a
+commit-tagged image and `v1` to `prashantrakh20/sample-task`. Set the
+`DOCKERHUB_TOKEN` repository secret to an access token for `prashantrakh20`
+with permission to push to that repository.
+
+The workflow does not deploy to Kubernetes. After a successful publish, deploy
+manually, replacing `<commit-sha>` with the published commit SHA:
+
+```bash
+kubectl --context docker-desktop apply -f k8s.yaml
+kubectl --context docker-desktop -n aditya set image deployment/sample-task sample-task=prashantrakh20/sample-task:<commit-sha>
+kubectl --context docker-desktop -n aditya rollout status deployment/sample-task
+```
+
+The cluster must be able to pull the image; private repositories require
+image-pull credentials. Each replica keeps its own separate in-memory task list.
+
 ## Endpoints
 
 | Method | Path | Description |
