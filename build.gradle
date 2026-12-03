@@ -1,0 +1,35 @@
+plugins {
+    id 'war'
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation platform('org.springframework.boot:spring-boot-dependencies:3.5.7')
+    implementation('org.springframework.boot:spring-boot-starter-web') {
+        exclude group: 'org.springframework.boot', module: 'spring-boot-starter-tomcat'
+    }
+    implementation 'org.springframework.boot:spring-boot-starter-validation'
+    compileOnly 'jakarta.servlet:jakarta.servlet-api'
+    providedRuntime platform('org.springframework.boot:spring-boot-dependencies:3.5.7')
+    providedRuntime 'org.springframework.boot:spring-boot-starter-tomcat'
+
+    testImplementation platform('org.springframework.boot:spring-boot-dependencies:3.5.7')
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
+
+tasks.named('war') {
+    archiveFileName = 'ROOT.war'
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+}
