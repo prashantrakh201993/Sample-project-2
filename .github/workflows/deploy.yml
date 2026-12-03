@@ -45,6 +45,10 @@ jobs:
         env:
           IMAGE_TAG: ${{ github.sha }}
         run: |
-          sed "s|prashantrakh20/sample-task:v1|prashantrakh20/sample-task:${IMAGE_TAG}|" k8s.yaml \
+          grep -Fxq '          image: prashantrakh20/sample-task:v1' k8s.yaml || {
+            echo "Expected sample-task image not found in k8s.yaml" >&2
+            exit 1
+          }
+          sed "s|image: prashantrakh20/sample-task:v1$|image: prashantrakh20/sample-task:${IMAGE_TAG}|" k8s.yaml \
             | kubectl --context docker-desktop apply -f -
           kubectl --context docker-desktop -n aditya rollout status deployment/sample-task --timeout=180s
