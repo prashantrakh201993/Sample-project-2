@@ -1,0 +1,44 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: aditya
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sample-task
+  namespace: aditya
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: sample-task
+  template:
+    metadata:
+      labels:
+        app: sample-task
+    spec:
+      containers:
+        - name: sample-task
+          image: prashantrakh20/sample-task:v1
+          ports:
+            - containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /tasks
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 5
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: sample-task
+  namespace: aditya
+spec:
+  type: ClusterIP
+  selector:
+    app: sample-task
+  ports:
+    - port: 8080
+      targetPort: 8080
